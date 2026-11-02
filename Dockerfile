@@ -100,9 +100,12 @@ COPY --from=nodejs /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
 
 # build.sh selects a Node image for the same Alpine release automatically.
 # Direct docker builds fail explicitly if upstream floating tags diverge.
+# The copied Node binary needs libatomic at runtime on amd64.
+# hadolint ignore=DL3018
 RUN set -eux; \
     test "$(cut -d. -f1,2 /etc/alpine-release)" = "$(cut -d. -f1,2 /tmp/node-alpine-release)"; \
     rm /tmp/node-alpine-release; \
+    apk add --no-cache libatomic; \
     ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \
     ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \
     node --version; \
