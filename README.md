@@ -147,16 +147,14 @@ The workflow in `.github/workflows/images.yml` runs:
 - through an authenticated `repository_dispatch` event of type `rebuild`.
 
 For each variant and architecture it builds once, records installed versions,
-tests the image, saves that same image and its version tag as artifacts, and
-scans it with Trivy. The gate rejects **HIGH/CRITICAL vulnerabilities with available fixes**. The full
-JSON report also retains lower-severity and unfixed issues. Scanner/database
-errors fail the job; they do not bypass the gate. Reports are Actions artifacts
-retained for 30 days.
+tests the image, and saves that same image and its version tag as artifacts.
+Version reports are Actions artifacts retained for 30 days. Vulnerability
+scanning is optional and is not run by this workflow.
 
 Only after all four builds pass does a separate publishing job load those
 archives and push them to GHCR. It does not rebuild them. It checks the version
 tags recorded on the native runners, publishes both versioned manifests, then
-updates `latest` and `latest-without-node`. A build, test, scan or version mismatch
+updates `latest` and `latest-without-node`. A build, test or version mismatch
 failure does not update either moving tag. Registry operations are not a
 transaction: a network error during the final two tag updates can leave them
 on different builds.
@@ -223,7 +221,7 @@ IMAGE=nginx-php8-fpm:test ./build.sh
 ./scripts/smoke-test.sh nginx-php8-fpm:test with-node
 ./scripts/image-info.sh nginx-php8-fpm:test
 
-# Scan the exact exported image; exits nonzero if the publication gate fails.
+# Optional manual vulnerability scan (not run in CI).
 docker image save -o /tmp/nginx-php8-fpm.tar nginx-php8-fpm:test
 ./scripts/scan-image.sh /tmp/nginx-php8-fpm.tar ./reports
 ```
