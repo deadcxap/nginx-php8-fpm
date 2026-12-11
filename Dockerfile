@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
-# Floating release channels are intentional. build.sh refreshes them on every run.
-ARG PHP_IMAGE=php:fpm-alpine
+# Keep PHP on 8.5 by default for extension compatibility; build.sh refreshes patches.
+ARG PHP_IMAGE=php:8.5-fpm-alpine
 ARG NODE_IMAGE=node:lts-alpine
 ARG COMPOSER_IMAGE=composer:latest
 ARG EXTENSION_INSTALLER_IMAGE=ghcr.io/mlocati/php-extension-installer:latest

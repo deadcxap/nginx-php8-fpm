@@ -9,7 +9,7 @@ case "$target" in
     *) echo 'TARGET must be with-node or without-node.' >&2; exit 1 ;;
 esac
 image=${IMAGE:-ghcr.io/deadcxap/nginx-php8-fpm:$default_tag}
-php_image=${PHP_IMAGE:-php:fpm-alpine}
+php_image=${PHP_IMAGE:-php:8.5-fpm-alpine}
 platform=${PLATFORM:-linux/$(docker info --format '{{.Architecture}}')}
 case "$platform" in
     linux/x86_64) platform=linux/amd64 ;;

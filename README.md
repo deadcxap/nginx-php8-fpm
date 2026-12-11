@@ -65,7 +65,7 @@ for additional environment settings and writable-directory permissions.
 
 | Component | Default source |
 | --- | --- |
-| PHP | Official `php:fpm-alpine`, latest stable PHP and default Alpine release |
+| PHP | Official `php:8.5-fpm-alpine`, latest PHP 8.5 patch release and default Alpine release |
 | Node.js | Official `node:lts-alpine<release>`, latest LTS on the same Alpine release as PHP |
 | npm | Latest stable `npm@latest`, with fresh dependencies within its declared version ranges |
 | nginx and dynamic modules | Latest packages from the official nginx mainline repository |
@@ -73,11 +73,13 @@ for additional environment settings and writable-directory permissions.
 | PHP extensions | Bundled PHP extensions and stable PECL releases |
 | System packages | Latest available packages in the selected stable Alpine repositories |
 
-There are no fixed runtime version numbers in the build. `build.sh` pulls the
-current PHP image, resolves its digest for that build, reads its Alpine release,
-and selects the matching Node.js Alpine variant. This digest is resolved again
-on every invocation; it is not a permanent pin. Builds use `--pull --no-cache`
-and `apk upgrade --no-cache` so both base images and installed packages refresh.
+The default PHP branch is fixed at 8.5. `build.sh` pulls its latest patch release
+on every invocation, resolves the image digest for that build, reads its Alpine
+release, and selects the matching Node.js Alpine variant. This digest is resolved
+again on every invocation; it is not a permanent pin. A newer PHP branch is
+adopted explicitly after verifying compatibility with the stable PECL extensions.
+Builds use `--pull --no-cache` and `apk upgrade --no-cache` so both base images
+and installed packages refresh.
 
 PHP extensions are installed with
 [mlocati/docker-php-extension-installer](https://github.com/mlocati/docker-php-extension-installer),
@@ -90,10 +92,10 @@ This respects npm's declared version ranges and enforces Node engine compatibili
 it does not force incompatible dependency versions. Optional mirrors are disabled
 by default.
 
-Floating channels also bring major upgrades. A new PHP release may temporarily
-be incompatible with an extension, or the matching Node/nginx Alpine packages
-may not yet exist. The build then fails and the published tags stay on the last
-successful release. There is no fallback to an older release or prerelease.
+Node.js and other floating channels can bring major upgrades. Incompatible
+extensions or missing Node/nginx packages for the selected Alpine release
+can still interrupt a build. The published tags then stay on the last successful
+release. There is no automatic fallback to an older release or prerelease.
 Keep an eye on failed Actions runs: `latest` means the latest **successful** build,
 not a guarantee that all known vulnerabilities have been fixed.
 
@@ -232,9 +234,10 @@ variables. Extra `build.sh` arguments are passed to Buildx. For example, reduce
 extension compilation parallelism with `--build-arg IPE_PROCESSOR_COUNT=2`.
 
 Direct `docker build --pull --no-cache --target with-node .` also works when
-the default floating PHP and Node tags use the same Alpine release. The script
-is preferred because it automatically matches Alpine releases. A mismatched
-direct build fails rather than publishing potentially incompatible binaries.
+the default `php:8.5-fpm-alpine` and `node:lts-alpine` tags use the same Alpine
+release. The script is preferred because it automatically matches Alpine releases.
+A mismatched direct build fails rather than publishing potentially incompatible
+binaries.
 
 The former `Dockerfile.withoutNodejs` and duplicated startup script have been
 replaced by the shared `without-node` target and `start.sh`. The old
