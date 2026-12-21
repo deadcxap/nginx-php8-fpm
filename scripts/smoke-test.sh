@@ -20,6 +20,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Check the image before start.sh can remap the worker IDs.
+docker run --rm "$image" sh -ec 'test "$(id -u nginx):$(id -g nginx)" = 10001:10001'
 docker run --rm --mount "type=bind,src=$PWD/tests/php-check.php,dst=/tmp/php-check.php,readonly" \
     "$image" php /tmp/php-check.php
 docker run --rm "$image" composer --version
@@ -108,10 +110,10 @@ docker exec "$container" supervisorctl status
 docker rm -f "$container" >/dev/null
 container=
 
-# Exercise defaults and Unraid IDs against a real bind mount, including the
-# existing Alpine GID 100, a non-default umask and restarting the same container.
-for settings in '101:101:022:0644:0755' '99:100:022:0644:0755' \
-                '99:100:0002:0664:0775' '99:100:077:0600:0700'; do
+# Check the defaults, previous IDs, Compose and Unraid on a real bind mount.
+# Alpine may already use GIDs 101 (klogd) and 100 (users).
+for settings in '10001:10001:022:0644:0755' '101:101:022:0644:0755' '1000:1000:022:0644:0755' \
+                '99:100:022:0644:0755' '99:100:0002:0664:0775' '99:100:077:0600:0700'; do
     IFS=: read -r worker_uid worker_gid mask file_mode directory_mode <<< "$settings"
     permission_dir="$fixture_dir/permissions-$worker_uid-$worker_gid-$mask"
     mkdir -p "$permission_dir/writable"
@@ -121,7 +123,7 @@ for settings in '101:101:022:0644:0755' '99:100:022:0644:0755' \
         sh -ec 'chown "$1:$2" /fixture/writable; chmod 750 /fixture/writable' sh "$worker_uid" "$worker_gid"
     ownership_before=$(stat -c '%u:%g:%a' "$permission_dir" "$permission_dir/index.php" "$permission_dir/writable")
     runtime_options=()
-    if [[ "$worker_uid" != 101 ]]; then
+    if [[ "$worker_uid" != 10001 ]]; then
         runtime_options=(-e "PUID=$worker_uid" -e "PGID=$worker_gid" -e "UMASK=$mask")
     fi
     container=$(docker create "${runtime_options[@]}" \

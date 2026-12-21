@@ -247,8 +247,8 @@ replaced by the shared `without-node` target and `start.sh`. The old
 | --- | --- |
 | `WEBROOT` | `/var/www/html`; use `/var/www/html/public` for Laravel |
 | `TZ` | `UTC`; accepts installed timezone names such as `Europe/Moscow` |
-| `PUID` | `101`; numeric user ID for nginx and PHP-FPM workers |
-| `PGID` | `101`; numeric primary group ID for nginx and PHP-FPM workers |
+| `PUID` | `10001` (default numeric user ID for nginx and PHP-FPM workers) |
+| `PGID` | `10001` (default numeric primary group ID for nginx and PHP-FPM workers) |
 | `UMASK` | `022`; mask for startup scripts and supervised processes, e.g. `002` or `0002` for group-writable files |
 | `PHP_MEM_LIMIT` | `128` MiB; integer |
 | `PHP_POST_MAX_SIZE` | `100` MiB; integer |
@@ -290,6 +290,12 @@ nginx and PHP-FPM workers run as `nginx`; Supervisor starts as root. PHP-FPM
 listens on `/var/run/php-fpm.sock`. Make application files readable by the worker
 and writable application directories writable by it. Runtime PHP settings are
 regenerated on startup, so restarting does not accumulate duplicate directives.
+
+**Upgrading from `101:101`.** The default worker UID and GID are now
+`10001:10001`. If your bind mounts rely on the old defaults, set `PUID=101`
+and `PGID=101` before upgrading to keep the same access, or grant the new IDs
+access to those files and directories. If you already set both variables,
+no changes are needed.
 
 For Unraid, set `PUID=99`, `PGID=100` and `UMASK=022` in the container template.
 The `nginx` account uses those numeric IDs, including when the group ID already

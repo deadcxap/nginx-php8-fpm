@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-worker_uid=${PUID:-101}
-worker_gid=${PGID:-101}
+worker_uid=${PUID:-10001}
+worker_gid=${PGID:-10001}
 worker_umask=${UMASK:-022}
 for setting in "PUID:$worker_uid" "PGID:$worker_gid"; do
     value=${setting#*:}

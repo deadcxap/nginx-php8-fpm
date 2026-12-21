@@ -6,8 +6,9 @@ case "$(apk --print-arch)" in
     *) echo 'Official nginx packages require amd64 or arm64.' >&2; exit 1 ;;
 esac
 
-addgroup -g 101 -S nginx
-adduser -S -D -H -u 101 -h /var/cache/nginx -s /sbin/nologin -G nginx nginx
+# Keep the worker IDs outside Alpine's automatically assigned system range.
+addgroup -g 10001 -S nginx
+adduser -S -D -H -u 10001 -h /var/cache/nginx -s /sbin/nologin -G nginx nginx
 
 # Trust anchor from https://nginx.org/en/linux_packages.html#Alpine.
 # This is a signing-key checksum, not a pinned nginx release.
